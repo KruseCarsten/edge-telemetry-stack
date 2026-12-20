@@ -2,6 +2,7 @@
 [Unit]
 Description=victoriametrics (edge-telemetry)
 After=network-online.target
+PartOf=edge-telemetry.target
 
 [Container]
 Image=docker.io/victoriametrics/victoria-metrics:latest
@@ -17,4 +18,4 @@ Restart=always
 MemoryMax=128M
 
 [Install]
-WantedBy=default.target
+WantedBy=edge-telemetry.target

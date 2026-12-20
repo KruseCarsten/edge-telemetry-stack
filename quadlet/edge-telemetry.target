@@ -1,0 +1,8 @@
+# AUTO-GENERATED FROM stack.yaml - DO NOT EDIT MANUALLY
+[Unit]
+Description=Target for edge-telemetry stack
+After=network-online.target
+Wants=network-online.target
+
+[Install]
+WantedBy=multi-user.target default.target
