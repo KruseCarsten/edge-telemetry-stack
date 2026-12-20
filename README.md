@@ -35,7 +35,7 @@ Copy the generated Quadlet unit files to your systemd container directory and re
 ```bash
 sudo cp quadlet/* /etc/containers/systemd/
 sudo systemctl daemon-reload
-sudo systemctl start victoriametrics.service victorialogs.service
+sudo systemctl enable --now edge-telemetry.target
 ```
 
 ## 🛠️ Customizing the Stack
