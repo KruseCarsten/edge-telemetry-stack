@@ -1,0 +1,20 @@
+# AUTO-GENERATED FROM stack.yaml - DO NOT EDIT MANUALLY
+[Unit]
+Description=victorialogs (edge-telemetry)
+After=network-online.target
+
+[Container]
+Image=docker.io/victoriametrics/victoria-logs:latest
+ContainerName=victorialogs
+Network=telemetry.network
+AutoUpdate=registry
+PublishPort=9428:9428
+Volume=vl-data.volume:/vlogs
+Exec=-storageDataPath=/vlogs -retentionPeriod=14d -memory.allowedPercent=30
+
+[Service]
+Restart=always
+MemoryMax=96M
+
+[Install]
+WantedBy=default.target

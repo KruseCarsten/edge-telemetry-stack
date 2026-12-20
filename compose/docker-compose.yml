@@ -1,0 +1,39 @@
+# AUTO-GENERATED FROM stack.yaml - DO NOT EDIT MANUALLY
+name: edge-telemetry
+services:
+  victoriametrics:
+    image: docker.io/victoriametrics/victoria-metrics:latest
+    container_name: victoriametrics
+    restart: unless-stopped
+    ports:
+    - 8428:8428
+    volumes:
+    - vm-data:/storage
+    command:
+    - -storageDataPath=/storage
+    - -retentionPeriod=30d
+    - -memory.allowedPercent=30
+    networks:
+    - telemetry
+    mem_limit: 128M
+  victorialogs:
+    image: docker.io/victoriametrics/victoria-logs:latest
+    container_name: victorialogs
+    restart: unless-stopped
+    ports:
+    - 9428:9428
+    volumes:
+    - vl-data:/vlogs
+    command:
+    - -storageDataPath=/vlogs
+    - -retentionPeriod=14d
+    - -memory.allowedPercent=30
+    networks:
+    - telemetry
+    mem_limit: 96M
+volumes:
+  vm-data: {}
+  vl-data: {}
+networks:
+  telemetry:
+    driver: bridge
