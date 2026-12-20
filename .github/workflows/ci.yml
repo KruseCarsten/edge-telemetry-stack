@@ -1,0 +1,65 @@
+name: Render, Validate & Test Stack
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'stack.yaml'
+      - 'scripts/render_stack.py'
+      - '.github/workflows/ci.yml'
+  push:
+    branches: [ main ]
+    paths:
+      - 'stack.yaml'
+      - 'scripts/render_stack.py'
+      - 'compose/**'
+      - 'quadlet/**'
+      - '.github/workflows/ci.yml'
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python & Render manifests
+        if: github.event_name != 'schedule'
+        run: |
+          python3 -m pip install pyyaml
+          python3 scripts/render_stack.py
+
+      - name: Install Podman & check Quadlet syntax
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
+          mkdir -p /tmp/quadlet-test
+          QUADLET_UNIT_DIRS="$PWD/quadlet" /usr/lib/systemd/system-generators/podman-system-generator --dryrun /tmp/quadlet-test
+
+      - name: Integration test with Docker Compose
+        run: |
+          docker compose -f compose/docker-compose.yml up -d
+          sleep 5
+
+          curl -f http://localhost:8428/health
+          curl -f http://localhost:9428/health
+
+          curl -i -XPOST 'http://localhost:8428/write' --data-binary 'eza_power,plant=test p_kw=450.5'
+          curl -i -XPOST 'http://localhost:9428/insert/jsonline' -d '{"_msg":"EZA Regler gestartet","level":"info"}'
+
+          docker compose -f compose/docker-compose.yml down -v
+
+      - name: Commit generated files to main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add compose/ quadlet/
+          git diff --cached --quiet || git commit -m "chore: update generated compose and quadlet manifests"
+          git push
