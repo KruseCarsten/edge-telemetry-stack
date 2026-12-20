@@ -7,9 +7,12 @@ with open("stack.yaml", "r", encoding="utf-8") as f:
 os.makedirs("compose", exist_ok=True)
 os.makedirs("quadlet", exist_ok=True)
 
+stack_name = cfg["stack_name"]
+target_unit = f"{stack_name}.target"
+
 # 1. Docker Compose generieren
 compose = {
-    "name": cfg["stack_name"],
+    "name": stack_name,
     "services": {},
     "volumes": {},
     "networks": {cfg["network"]: {"driver": "bridge"}},
@@ -34,7 +37,22 @@ with open("compose/docker-compose.yml", "w", encoding="utf-8") as f:
     f.write("# AUTO-GENERATED FROM stack.yaml - DO NOT EDIT MANUALLY\n")
     yaml.safe_dump(compose, f, sort_keys=False)
 
-# 2. Podman Quadlets generieren
+# 2. Podman Quadlets + zentrales Systemd-Target generieren
+with open(f"quadlet/{target_unit}", "w", encoding="utf-8") as f:
+    f.write(
+        "\n".join([
+            "# AUTO-GENERATED FROM stack.yaml - DO NOT EDIT MANUALLY",
+            "[Unit]",
+            f"Description=Target for {stack_name} stack",
+            "After=network-online.target",
+            "Wants=network-online.target",
+            "",
+            "[Install]",
+            "WantedBy=multi-user.target default.target",
+        ])
+        + "\n"
+    )
+
 with open(f"quadlet/{cfg['network']}.network", "w", encoding="utf-8") as f:
     f.write(
         f"# AUTO-GENERATED FROM stack.yaml\n[Network]\nNetworkName={cfg['network']}\n"
@@ -44,8 +62,9 @@ for name, svc in cfg["services"].items():
     lines = [
         "# AUTO-GENERATED FROM stack.yaml - DO NOT EDIT MANUALLY",
         "[Unit]",
-        f"Description={name} ({cfg['stack_name']})",
+        f"Description={name} ({stack_name})",
         "After=network-online.target",
+        f"PartOf={target_unit}",
         "",
         "[Container]",
         f"Image={svc['image']}",
@@ -70,10 +89,10 @@ for name, svc in cfg["services"].items():
         f"MemoryMax={svc.get('memory_limit', '128M')}",
         "",
         "[Install]",
-        "WantedBy=default.target",
+        f"WantedBy={target_unit}",
     ])
 
     with open(f"quadlet/{name}.container", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
-print("Compose & Quadlet files generated successfully.")
+print("Compose, Quadlet & Target files generated successfully.")
