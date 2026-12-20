@@ -1,0 +1,27 @@
+stack_name: edge-telemetry
+network: telemetry
+
+services:
+  victoriametrics:
+    image: docker.io/victoriametrics/victoria-metrics:latest
+    ports:
+      - "8428:8428"
+    volumes:
+      - "vm-data:/storage"
+    memory_limit: "128M"
+    args:
+      - "-storageDataPath=/storage"
+      - "-retentionPeriod=30d"
+      - "-memory.allowedPercent=30"
+
+  victorialogs:
+    image: docker.io/victoriametrics/victoria-logs:latest
+    ports:
+      - "9428:9428"
+    volumes:
+      - "vl-data:/vlogs"
+    memory_limit: "96M"
+    args:
+      - "-storageDataPath=/vlogs"
+      - "-retentionPeriod=14d"
+      - "-memory.allowedPercent=30"
