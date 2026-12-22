@@ -1,3 +1,8 @@
+![Github stars](https://badgen.net/github/stars/KruseCarsten/edge-telemetry-stack?icon=github&label=stars)
+![Github forks](https://badgen.net/github/forks/KruseCarsten/edge-telemetry-stack?icon=github&label=forks)
+![Github issues](https://img.shields.io/github/issues/KruseCarsten/edge-telemetry-stack)
+![Github last-commit](https://img.shields.io/github/last-commit/KruseCarsten/edge-telemetry-stack)
+
 # Edge Telemetry Stack
 
 A lightweight, resource-efficient time-series and logging stack designed for industrial edge controllers (e.g., Linux-based PLCs on `arm32`/`armv7`, `arm64`, and `amd64`), IIoT gateways, and home servers.
